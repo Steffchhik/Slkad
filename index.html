@@ -1,150 +1,201 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Case Stock</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00a86b"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stock">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00a86b"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Case Stock">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#111,#e8f4ee);--mut:light-dark(#5b6661,#9fb8ac);--em:light-dark(#00a86b,#00a86b);--emInk:#fff;--pk:light-dark(#ffd6e0,#4a1d2a);--pkInk:light-dark(#5e1028,#ffd6e0);--line:light-dark(#e2e8e5,#173527);--soft:light-dark(#f2f7f4,#0a2219)}
+:root{color-scheme:light dark;--bg:light-dark(#eef3f0,#03110b);--card:light-dark(#fff,#0b2018);--ink:light-dark(#0f1a15,#e9f5ef);--mut:light-dark(#62716a,#93ada1);--line:light-dark(#e1e9e4,#183a2b);--em:#00a86b;--emD:light-dark(#008a58,#14c486);--top:light-dark(#00a86b,#063d28);--pk:light-dark(#ffd6e0,#4d1e2c);--pkInk:light-dark(#7a1534,#ffd6e0);--sh:0 1px 2px rgba(10,40,25,.06),0 6px 20px rgba(10,40,25,.08),0 0 0 1px light-dark(transparent,#183a2b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-weight:800;line-height:1.05;margin:0}
-button,input,select{font:inherit;font-size:16px}
-button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
-button.pri{background:var(--ink);color:var(--bg)}
-button.sm{min-height:38px;padding:0 10px;font-size:14px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--em);outline-offset:2px}
-input,select{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
-label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-.scroll{overflow-x:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+svg{display:block}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+</style></head><body>
 
 <style>
-.box{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-.box>div{padding:32px 28px}
-.g{background:var(--em);color:var(--emInk)}
-.p{background:var(--pk);color:var(--pkInk)}
-.g h1{font-size:clamp(32px,6vw,52px)}
-.g .sub{opacity:.9;margin:6px 0 24px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
-.stats b{display:block;font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.1}
-.stats span{font-size:14px;opacity:.9}
-.p h2{font-size:22px;margin-bottom:10px}
-.p ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.p li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid color-mix(in srgb,var(--pkInk) 25%,transparent);padding-bottom:6px}
-.p .ok{opacity:.8}
-#mode{font-size:13px;margin-top:18px;opacity:.85}
-@media(max-width:760px){.box{grid-template-columns:minmax(0,1fr)}.box>div{padding:24px 20px}}
+.top{background:var(--top);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 70px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:13px;background:#fff;display:grid;place-items:center;flex:none}
+.top h1{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em}
+.top p{margin:2px 0 0;opacity:.85;font-size:14px}
+#mode{font-size:12px;opacity:.8;margin-top:14px;display:flex;align-items:center;gap:6px}
+#mode::before{content:"";width:7px;height:7px;border-radius:50%;background:#b8ffd9}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:-52px}
+.st{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--sh)}
+.st b{display:block;font-size:clamp(20px,3.4vw,28px);font-weight:800;line-height:1.15;letter-spacing:-.01em}
+.st span{font-size:13px;color:var(--mut)}
+.st.alert{background:var(--pk);color:var(--pkInk);cursor:pointer;text-align:start;width:100%}
+.st.alert span{color:inherit;opacity:.85}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<header class="box">
-  <div class="g">
-    <h1>Case Stock</h1>
-    <p class="sub">Stock in, sales and stock levels by phone model</p>
-    <div class="stats">
-      <div><b id="sUnits">—</b><span>units in stock</span></div>
-      <div><b id="sPos">—</b><span>products</span></div>
-      <div><b id="sVal">—</b><span>stock at cost</span></div>
-      <div><b id="sToday">—</b><span>sold today</span></div>
-    </div>
-    <div id="mode">Loading data…</div>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3.5" fill="#0f1a15"/><rect x="7.6" y="3.6" width="8.8" height="16.8" rx="2.2" fill="#ffd6e0"/><circle cx="10" cy="6.2" r="1.3" fill="#0f1a15"/></svg></div>
+    <div><h1>Case Stock</h1><p>Phone cases &amp; screen protectors</p></div>
   </div>
-  <div class="p">
-    <h2 id="lowT">Running low</h2>
-    <ul id="low"><li class="ok">—</li></ul>
+  <div id="mode">Loading…</div>
+</div></header>
+<div class="wrap">
+  <div class="stats">
+    <div class="st"><b id="sUnits">—</b><span>units in stock</span></div>
+    <div class="st"><b id="sVal">—</b><span>stock value at cost</span></div>
+    <div class="st"><b id="sToday">—</b><span id="sTodayL">sold today</span></div>
+    <button class="st alert" id="sLowB" type="button"><b id="sLow">—</b><span>running low</span></button>
   </div>
-</header>
+</div>
 
 <style>
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:22px 0 14px}
-.bar label{flex:1 1 160px}
-.bar .q{flex:3 1 240px}
-.chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px;flex:0 0 auto}
-.chk input{width:22px;min-height:22px}
-table{width:100%;border-collapse:collapse}
-th{font-size:13px;color:var(--mut);font-weight:600;text-align:start;padding:8px 10px;border-bottom:2px solid var(--ink)}
-td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr.lowr td.qt b{background:var(--pk);color:var(--pkInk)}
-td.qt b{display:inline-block;min-width:44px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--soft);font-size:18px}
-.mdl{font-weight:600}.mut{color:var(--mut);font-size:14px}
-.acts{display:flex;gap:6px;flex-wrap:wrap}
-.in{border-color:var(--em);color:var(--em)}
-.empty{padding:40px 0;color:var(--mut);text-align:center}
+.tabs{display:flex;gap:4px;background:var(--card);padding:4px;border-radius:14px;box-shadow:var(--sh);margin:22px 0 12px;width:max-content;max-width:100%}
+.tabs button{min-height:40px;padding:0 16px;border-radius:10px;font-weight:600;color:var(--mut);display:flex;gap:6px;align-items:center}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs small{font-size:12px;opacity:.7}
+.filt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{flex:1 1 260px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;opacity:.5}
+.search input{padding-left:42px}
+.fi{width:100%;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+select.fi{flex:0 1 150px;width:auto}
+.tog{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.tog.on{background:var(--pk);color:var(--pkInk);border-color:transparent}
 </style>
 <main class="wrap">
-  <div class="bar">
-    <label class="q">Search<input id="q" type="search" placeholder="Model, colour, SKU, shelf"></label>
-    <label>Brand<select id="fb"></select></label>
-    <label>Type<select id="fk"></select></label>
-    <label class="chk"><input type="checkbox" id="fl"> Low stock only</label>
-    <button class="pri" id="add">+ New case</button>
+  <div class="tabs" id="tabs"></div>
+  <div class="filt">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="fi" id="q" type="search" placeholder="Search model, colour, SKU, shelf" aria-label="Search"></label>
+    <select class="fi" id="fb" aria-label="Brand"></select>
+    <select class="fi" id="fk" aria-label="Type"></select>
+    <button class="tog" id="fl" type="button">Low stock</button>
   </div>
-  <div class="scroll">
-  <table class="stack" id="tbl"><thead><tr><th>Model</th><th>Type / colour</th><th>Shelf</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
-  </div>
-  <div class="empty" id="empty" hidden>No cases yet. Tap “+ New case” to add the first one.</div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin:16px 0 0}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px;display:grid;gap:12px;border:2px solid transparent}
+.card.low{border-color:var(--pk)}
+.ct{display:flex;gap:12px;align-items:flex-start}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:light-dark(#e3f6ed,#0f3325);color:var(--emD)}
+.ico.g{background:light-dark(#e5effc,#102a45);color:light-dark(#2563c9,#8ab8ff)}
+.ct h3{font-size:17px;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mut)}
+.pill.k{background:light-dark(#e3f6ed,#0f3325);color:var(--emD)}
+.pill.kg{background:light-dark(#e5effc,#102a45);color:light-dark(#2563c9,#8ab8ff)}
+.pill.lw{background:var(--pk);color:var(--pkInk)}
+.ed{margin-inline-start:auto;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--mut);flex:none}
+.ed:hover{background:var(--bg)}
+.cb{display:flex;align-items:end;justify-content:space-between;gap:10px}
+.pr b{font-size:20px;font-weight:800}.pr span{display:block;font-size:12px;color:var(--mut)}
+.qty{text-align:end}.qty b{font-size:30px;font-weight:800;line-height:1}.qty span{display:block;font-size:12px;color:var(--mut)}
+.card.low .qty b{color:var(--pkInk)}
+.ca{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ca button{min-height:44px;border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
+.b-out{background:var(--ink);color:var(--bg)}
+.b-in{background:light-dark(#e3f6ed,#0f3325);color:var(--emD)}
+.empty{padding:48px 16px;text-align:center;color:var(--mut)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+</style>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden></div>
+
+<style>
+.hist{margin:36px 0 120px}
+.hh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.hh h2{font-size:24px;font-weight:800}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+.tb{min-height:38px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}
+.log{list-style:none;margin:0;padding:0;background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.log li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.log li:first-child{border-top:0}
+.dot{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;font-weight:800}
+.d-in{background:light-dark(#e3f6ed,#0f3325);color:var(--emD)}.d-out{background:var(--pk);color:var(--pkInk)}
+.lm{flex:1}.lm b{display:block;font-size:15px;font-weight:600}.lm small{color:var(--mut);font-size:13px}
+.lr{text-align:end;white-space:nowrap}.lr b{display:block}.lr small{color:var(--mut);font-size:13px}
+.un{min-height:36px;padding:0 10px;border-radius:9px;font-size:13px;font-weight:600;color:var(--mut);border:1px solid var(--line)}
+.un.arm{background:var(--pk);color:var(--pkInk);border-color:transparent}
+@media(max-width:520px){.log li{flex-wrap:wrap}.lm{flex-basis:calc(100% - 48px)}.lr{margin-inline-start:48px;text-align:start}.un{margin-inline-start:auto}}
+</style>
+  <section class="hist">
+    <div class="hh"><h2>Activity</h2><div class="tools" id="tools"><button class="tb" id="csvI">Copy stock CSV</button><button class="tb" id="csvM">Copy history CSV</button><button class="tb bk" id="bkS" hidden>Save backup</button><button class="tb bk" id="bkL" hidden>Restore backup</button><input type="file" id="bkF" accept=".json,application/json" hidden></div></div>
+    <ul class="log" id="log"></ul>
+    <div class="empty" id="lempty" hidden>No stock movements yet.</div>
+  </section>
 </main>
 
 <style>
-.hist{background:var(--soft);margin-top:36px;padding:28px 0 40px}
-.hist h2{font-size:28px;margin-bottom:14px}
-.hh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
-.mv td{font-size:15px}
-.tag{font-weight:700;padding:2px 8px;border-radius:6px;font-size:13px}
-.t-in{background:var(--em);color:#fff}.t-out{background:var(--pk);color:var(--pkInk)}
-#msg{min-height:22px;font-size:14px;color:var(--mut);margin-top:10px}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));min-height:56px;padding:0 22px 0 18px;border-radius:18px;background:var(--em);color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,120,75,.35);z-index:5}
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;text-align:center}
+.toast.on{opacity:1}
 </style>
-<section class="hist"><div class="wrap">
-  <div class="hh"><h2>Stock movements</h2><div class="acts"><button class="sm" id="csvI">Copy stock (CSV)</button><button class="sm" id="csvM">Copy history (CSV)</button><button class="sm" id="bkS">Save backup</button><button class="sm" id="bkL">Restore backup</button><input type="file" id="bkF" accept=".json,application/json" hidden></div></div>
-  <div id="msg"></div>
-  <div class="scroll"><table class="stack mv"><thead><tr><th>When</th><th>Operation</th><th>Case</th><th>Qty</th><th>Total</th><th>Comment</th><th></th></tr></thead><tbody id="mrows"></tbody></table></div>
-  <div class="empty" id="mempty" hidden>No movements yet.</div>
-</div></section>
+<button class="fab" id="add" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add item</button>
+<div class="toast" id="toast" role="status"></div>
 
 <style>
-dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-dialog form{padding:24px;display:grid;gap:14px}
-dialog h2{font-size:24px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.dbtn{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-.dbtn .del{margin-inline-end:auto;border-color:#c0264a;color:#c0264a}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.chip{min-height:36px;padding:0 12px;font-size:15px;border-width:1px;border-color:var(--em);color:var(--ink)}.chip.on{background:var(--em);color:#fff}
-.warn{color:#c0264a;font-size:14px;min-height:20px}
-@media(max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}}
+dialog{border:0;border-radius:22px;padding:0;width:min(540px,100vw - 20px);max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(3,17,11,.55)}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog h2{font-size:24px;font-weight:800}
+.sub{color:var(--mut);font-size:14px;margin-top:-8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:14px}
+.seg label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:10px;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.seg label:has(input:focus-visible){outline:3px solid var(--em)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fl{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mut)}
+.fl input,.fl select{min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;font-weight:400}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card)}
+.chip.on{background:var(--em);border-color:var(--em);color:#fff}
+.warn{color:light-dark(#c0264a,#ff8fa8);font-size:14px;min-height:20px;margin:0}
+.dbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.dbtn button{min-height:48px;padding:0 20px;border-radius:12px;font-weight:700}
+.pri{background:var(--ink);color:var(--bg)}
+.sec{background:var(--bg)}
+.del{margin-inline-end:auto;color:light-dark(#c0264a,#ff8fa8)}
+.del.arm{background:var(--pk);color:var(--pkInk)}
+@media(max-width:480px){.g2{grid-template-columns:minmax(0,1fr)}dialog form{padding:18px}}
 </style>
-<dialog id="dItem"><form id="fItem">
-  <h2 id="dItemT">New case</h2>
-  <div class="grid2">
-    <label>Phone brand<input name="brand" list="lb" required placeholder="Apple"></label>
-    <label>Phone model<input name="model" required placeholder="iPhone 15 Pro"></label>
-    <label>Case type<select name="kind" required><option value="">Choose…</option><option>Leather</option><option>Silicone</option><option>TechWoven</option></select></label>
-    <label>Colour<input name="color" placeholder="Black"></label>
-    <label>SKU<input name="sku" placeholder="AP-15P-SIL-BK"></label>
-    <label>Shelf / bin<input name="place" placeholder="A-3"></label>
-    <label>Purchase price, €<input name="cost" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*" placeholder="0.00"><span class="chips" data-for="cost"><button type="button" class="chip">3.50</button><button type="button" class="chip">4.90</button><button type="button" class="chip">6.75</button></span></label>
-    <label>Sale price, €<input name="price" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*" placeholder="0.00"></label>
-    <label>Stock, pcs<input name="qty" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
-    <label>Minimum (alert), pcs<input name="min" type="number" min="0" step="1" inputmode="numeric" value="3"></label>
+<dialog id="dItem"><form id="fItem" novalidate>
+  <h2 id="dItemT">New item</h2>
+  <div class="seg" role="radiogroup" aria-label="Category">
+    <label><input type="radio" name="cat" value="case" checked><span>Phone case</span></label>
+    <label><input type="radio" name="cat" value="glass"><span>Screen protector</span></label>
   </div>
-  <div class="warn" id="iw"></div>
-  <div class="dbtn"><button type="button" class="del" id="iDel">Delete</button><button type="button" id="iCancel">Cancel</button><button class="pri" type="submit">Save</button></div>
+  <div class="g2">
+    <label class="fl">Phone brand<input name="brand" list="lb" placeholder="Apple" autocomplete="off"></label>
+    <label class="fl">Phone model<input name="model" placeholder="iPhone 15 Pro" autocomplete="off"></label>
+    <label class="fl">Type<select name="kind"></select></label>
+    <label class="fl" id="colorL">Colour<input name="color" placeholder="Black" autocomplete="off"></label>
+    <label class="fl">SKU<input name="sku" placeholder="Optional" autocomplete="off"></label>
+    <label class="fl">Shelf / bin<input name="place" placeholder="A-3" autocomplete="off"></label>
+  </div>
+  <div class="fl">Purchase price, €<input name="cost" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Purchase price"><span class="chips" data-for="cost"><button type="button" class="chip">3.50</button><button type="button" class="chip">4.90</button><button type="button" class="chip">6.75</button></span></div>
+  <div class="g2">
+    <label class="fl">Sale price, €<input name="price" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+    <label class="fl">In stock, pcs<input name="qty" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+  </div>
+  <label class="fl">Low-stock alert at, pcs<input name="min" type="number" min="0" step="1" inputmode="numeric" value="3"></label>
+  <p class="warn" id="iw"></p>
+  <div class="dbtn"><button type="button" class="del" id="iDel">Delete</button><button type="button" class="sec" id="iCancel">Cancel</button><button class="pri" type="submit">Save</button></div>
 </form></dialog>
 <datalist id="lb"></datalist>
 
-
-<dialog id="dMove"><form id="fMove">
+<dialog id="dMove"><form id="fMove" novalidate>
   <h2 id="dMoveT">Sale</h2>
-  <div class="mut" id="dMoveS"></div>
-  <div class="grid2">
-    <label>Quantity, pcs<input name="q" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
-    <label>Price per unit, €<input name="p" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*" placeholder="0.00"><span class="chips" id="pChips" data-for="p"><button type="button" class="chip">3.50</button><button type="button" class="chip">4.90</button><button type="button" class="chip">6.75</button></span></label>
+  <div class="sub" id="dMoveS"></div>
+  <div class="g2">
+    <label class="fl">Quantity, pcs<input name="q" type="number" min="1" step="1" value="1" inputmode="numeric"></label>
+    <label class="fl"><span id="pL">Price per unit, €</span><input name="p" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
   </div>
-  <label>Comment<input name="note" placeholder="Supplier, customer, reason…"></label>
-  <div class="warn" id="mw"></div>
-  <div class="dbtn"><button type="button" id="mCancel">Cancel</button><button class="pri" type="submit" id="mOk">Record</button></div>
+  <span class="chips" data-for="p" id="pChips"><button type="button" class="chip">3.50</button><button type="button" class="chip">4.90</button><button type="button" class="chip">6.75</button></span>
+  <label class="fl">Comment<input name="note" placeholder="Supplier, customer, reason…" autocomplete="off"></label>
+  <p class="warn" id="mw"></p>
+  <div class="dbtn"><button type="button" class="sec" id="mCancel">Cancel</button><button class="pri" type="submit" id="mOk">Sell</button></div>
 </form></dialog>
 
 <script>
@@ -155,154 +206,178 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'
 const dec=v=>v===''||v==null||v===0?'':String(v);
 const eur=n=>(Number(n)||0).toLocaleString('en-IE',{style:'currency',currency:'EUR'});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const name=it=>[it.brand,it.model].filter(Boolean).join(' ');
-const desc=it=>[it.kind,it.color].filter(Boolean).join(', ');
+const CAT={case:{one:'Phone case',tab:'Cases',types:['Leather','Silicone','TechWoven']},glass:{one:'Screen protector',tab:'Glass',types:['Clear','Privacy','Matte','Full cover']}};
+const catOf=i=>i&&i.cat==='glass'?'glass':'case';
+const name=i=>[i.brand,i.model].filter(Boolean).join(' ');
+const desc=i=>[i.kind,catOf(i)==='case'?i.color:''].filter(Boolean).join(', ');
+const label=i=>name(i)+' · '+(catOf(i)==='glass'?'Glass':'Case')+(desc(i)?' '+desc(i):'');
+const isLow=i=>num(i.qty)<=num(i.min);
+const ICON={case:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3.2"/><circle cx="9.6" cy="6.3" r="1.3" fill="currentColor" stroke="none"/></svg>',glass:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3.2"/><path d="m9 9 4-4M9 14l7-7" stroke-linecap="round"/></svg>'};
+const PEN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>';
 const LS='sklad-chehly-v1';
-let db=null,S={items:{},moves:{}};
+const inClaude=!!(window.claude&&window.claude.use);
+let db=null,S={items:{},moves:{}},view='all',lowOnly=false;
 
-
+/* storage */
 const loadLocal=()=>{try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.items)return v}catch(e){}return{items:{},moves:{}}};
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 async function putItem(it){if(db)await db.doc('items/'+it.id).set(it);else{S.items[it.id]=it;saveLocal();render()}}
 async function delItem(id){if(db)await db.doc('items/'+id).delete();else{delete S.items[id];saveLocal();render()}}
 async function putMove(m){if(db)await db.doc('moves/'+m.id).set(m);else{S.moves[m.id]=m;saveLocal();render()}}
 async function delMove(id){if(db)await db.doc('moves/'+id).delete();else{delete S.moves[id];saveLocal();render()}}
-const say=t=>{$('#msg').textContent=t};
+let tt;const say=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)};
 
-
+/* render */
 function fillSelect(el,vals,all){const cur=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');el.value=vals.includes(cur)?cur:''}
 function render(){
-  const items=Object.values(S.items).sort((a,b)=>name(a).localeCompare(name(b),'en',{numeric:true})||desc(a).localeCompare(desc(b),'ru'));
+  const all=Object.values(S.items).sort((a,b)=>catOf(a).localeCompare(catOf(b))||name(a).localeCompare(name(b),'en',{numeric:true})||desc(a).localeCompare(desc(b)));
   const moves=Object.values(S.moves).sort((a,b)=>b.t-a.t);
-  const brands=[...new Set(items.map(i=>i.brand).filter(Boolean))].sort();
-  const kinds=[...new Set(items.map(i=>i.kind).filter(Boolean))].sort();
-  fillSelect($('#fb'),brands,'All');fillSelect($('#fk'),kinds,'All');
-  $('#lb').innerHTML=brands.map(b=>'<option>'+esc(b)+'</option>').join('');
-  const isLow=i=>num(i.qty)<=num(i.min);
-  
+  const cnt=c=>all.filter(i=>catOf(i)===c).length;
+  $('#tabs').innerHTML=[['all','All',all.length],['case','Cases',cnt('case')],['glass','Glass',cnt('glass')]].map(([k,t,n])=>'<button type="button" data-tab="'+k+'" class="'+(view===k?'on':'')+'">'+t+' <small>'+n+'</small></button>').join('');
+  const inView=all.filter(i=>view==='all'||catOf(i)===view);
+  fillSelect($('#fb'),[...new Set(inView.map(i=>i.brand).filter(Boolean))].sort(),'All brands');
+  const kinds=view==='all'?[...new Set(all.map(i=>i.kind).filter(Boolean))].sort():[...new Set([...CAT[view].types,...inView.map(i=>i.kind).filter(Boolean)])];
+  fillSelect($('#fk'),kinds,'All types');
+  $('#lb').innerHTML=[...new Set(all.map(i=>i.brand).filter(Boolean))].sort().map(b=>'<option>'+esc(b)+'</option>').join('');
   const d0=new Date();d0.setHours(0,0,0,0);
   const today=moves.filter(m=>m.type==='out'&&m.t>=d0.getTime());
-  $('#sUnits').textContent=items.reduce((s,i)=>s+num(i.qty),0).toLocaleString('en-GB');
-  $('#sPos').textContent=items.length;
-  $('#sVal').textContent=eur(items.reduce((s,i)=>s+num(i.qty)*num(i.cost),0));
-  $('#sToday').textContent=today.reduce((s,m)=>s+num(m.q),0)+' pcs · '+eur(today.reduce((s,m)=>s+num(m.sum),0));
-  const low=items.filter(isLow).sort((a,b)=>num(a.qty)-num(b.qty));
-  $('#lowT').textContent=low.length?'Running low: '+low.length:'Running low';
-  $('#low').innerHTML=low.length?low.slice(0,8).map(i=>'<li><span>'+esc(name(i))+' <span class="ok">'+esc(desc(i))+'</span></span><b>'+num(i.qty)+' pcs</b></li>').join('')+(low.length>8?'<li class="ok">and '+(low.length-8)+'…</li>':''):'<li class="ok">Everything is above minimum</li>';
-  
-  const q=$('#q').value.trim().toLowerCase(),fb=$('#fb').value,fk=$('#fk').value,fl=$('#fl').checked;
-  const list=items.filter(i=>(!fb||i.brand===fb)&&(!fk||i.kind===fk)&&(!fl||isLow(i))&&(!q||[i.brand,i.model,i.kind,i.color,i.sku,i.place].join(' ').toLowerCase().includes(q)));
-  $('#rows').innerHTML=list.map(i=>'<tr class="'+(isLow(i)?'lowr':'')+'"><td><div class="mdl">'+esc(name(i))+'</div><div class="mut">'+esc(i.sku)+'</div></td><td>'+esc(desc(i))+'</td><td>'+esc(i.place)+'</td><td>'+eur(i.price)+'</td><td class="qt"><b>'+num(i.qty)+'</b></td><td><div class="acts"><button class="sm in" data-a="in" data-id="'+esc(i.id)+'">+ Stock in</button><button class="sm" data-a="out" data-id="'+esc(i.id)+'">− Sale</button><button class="sm" data-a="edit" data-id="'+esc(i.id)+'">Edit</button></div></td></tr>').join('');
-  $('#empty').hidden=items.length>0;
-  if(items.length&&!list.length){$('#empty').hidden=false;$('#empty').textContent='Nothing matches the filter.'}else $('#empty').textContent='No cases yet. Tap “+ New case” to add the first one.';
-  
-  const fmt=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-  const lbl={in:'Stock in',out:'Sale',wo:'Write-off'};
-  $('#mrows').innerHTML=moves.slice(0,100).map(m=>'<tr><td>'+fmt(m.t)+'</td><td><span class="tag '+(m.type==='in'?'t-in':'t-out')+'">'+(lbl[m.type]||esc(m.type))+'</span></td><td>'+esc(m.label)+'</td><td>'+(m.type==='in'?'+':'−')+num(m.q)+'</td><td>'+(m.sum?eur(m.sum):'')+'</td><td>'+esc(m.note)+'</td><td><button class="sm" data-undo="'+esc(m.id)+'">Undo</button></td></tr>').join('');
-  $('#mempty').hidden=moves.length>0;
+  $('#sUnits').textContent=inView.reduce((s,i)=>s+num(i.qty),0).toLocaleString('en');
+  $('#sVal').textContent=eur(inView.reduce((s,i)=>s+num(i.qty)*num(i.cost),0));
+  $('#sToday').textContent=eur(today.reduce((s,m)=>s+num(m.sum),0));
+  $('#sTodayL').textContent='sold today · '+today.reduce((s,m)=>s+num(m.q),0)+' pcs';
+  $('#sLow').textContent=inView.filter(isLow).length;
+  $('#fl').classList.toggle('on',lowOnly);
+  const q=$('#q').value.trim().toLowerCase(),fb=$('#fb').value,fk=$('#fk').value;
+  const list=inView.filter(i=>(!fb||i.brand===fb)&&(!fk||i.kind===fk)&&(!lowOnly||isLow(i))&&(!q||[i.brand,i.model,i.kind,i.color,i.sku,i.place].join(' ').toLowerCase().includes(q)));
+  $('#grid').innerHTML=list.map(i=>{const c=catOf(i),low=isLow(i);return '<article class="card'+(low?' low':'')+'"><div class="ct"><span class="ico'+(c==='glass'?' g':'')+'">'+ICON[c]+'</span><div><h3>'+esc(name(i)||'Unnamed')+'</h3><div class="meta">'+(i.kind?'<span class="pill '+(c==='glass'?'kg':'k')+'">'+esc(i.kind)+'</span>':'')+(c==='case'&&i.color?'<span class="pill">'+esc(i.color)+'</span>':'')+(i.place?'<span class="pill">Shelf '+esc(i.place)+'</span>':'')+(low?'<span class="pill lw">Low</span>':'')+'</div></div><button class="ed" type="button" data-a="edit" data-id="'+esc(i.id)+'" aria-label="Edit">'+PEN+'</button></div><div class="cb"><div class="pr"><b>'+eur(i.price)+'</b><span>cost '+eur(i.cost)+(i.sku?' · '+esc(i.sku):'')+'</span></div><div class="qty"><b>'+num(i.qty)+'</b><span>in stock</span></div></div><div class="ca"><button type="button" class="b-out" data-a="out" data-id="'+esc(i.id)+'">Sell</button><button type="button" class="b-in" data-a="in" data-id="'+esc(i.id)+'">+ Receive</button></div></article>'}).join('');
+  const em=$('#empty');
+  if(!all.length){em.hidden=false;em.innerHTML='<b>Your stock is empty</b>Tap “Add item” to add your first case or screen protector.'}
+  else if(!list.length){em.hidden=false;em.innerHTML='<b>Nothing here</b>No items match this filter.'}
+  else em.hidden=true;
+  const fmt=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  $('#log').innerHTML=moves.slice(0,100).map(m=>{const inn=m.type==='in';return '<li><span class="dot '+(inn?'d-in':'d-out')+'">'+(inn?'+':'−')+'</span><div class="lm"><b>'+esc(m.label)+'</b><small>'+(inn?'Received':'Sold')+' · '+fmt(m.t)+(m.note?' · '+esc(m.note):'')+'</small></div><div class="lr"><b>'+(inn?'+':'−')+num(m.q)+' pcs</b><small>'+(m.sum?eur(m.sum):m.price?eur(m.price)+' each':'')+'</small></div><button class="un" type="button" data-undo="'+esc(m.id)+'">Undo</button></li>'}).join('');
+  $('#lempty').hidden=moves.length>0;$('#log').hidden=!moves.length;
 }
 
+/* chips */
+function markChips(){for(const c of document.querySelectorAll('.chips')){const i=c.closest('form').elements[c.dataset.for];for(const b of c.children)b.classList.toggle('on',i.value!==''&&num(b.textContent)===num(i.value))}}
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=b.closest('form').elements[b.parentElement.dataset.for];i.value=b.textContent;markChips()});
+document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='decimal'&&t.type==='text'){let v=t.value.replace(/[^0-9.,]/g,'');const k=v.search(/[.,]/);if(k>=0)v=v.slice(0,k+1)+v.slice(k+1).replace(/[.,]/g,'');if(v!==t.value)t.value=v}markChips()});
 
+/* item dialog */
 let editId=null;
+function setCat(c,keep){const f=$('#fItem').elements,sel=f.kind,cur=keep??sel.value;const opts=[...CAT[c].types];if(cur&&!opts.includes(cur))opts.push(cur);sel.innerHTML='<option value="">Choose…</option>'+opts.map(o=>'<option>'+esc(o)+'</option>').join('');sel.value=opts.includes(cur)?cur:'';$('#colorL').hidden=c==='glass';$('#dItemT').textContent=(editId?'Edit ':'New ')+CAT[c].one.toLowerCase()}
 function openItem(id){
-  editId=id;const f=$('#fItem');f.reset();$('#iw').textContent='';
-  const it=id?S.items[id]:null;
-  $('#dItemT').textContent=it?'Edit case':'New case';
-  $('#iDel').hidden=!it;
-  if(it&&it.kind&&![...f.elements.kind.options].some(o=>o.value===it.kind))f.elements.kind.add(new Option(it.kind));
-  if(it)for(const k of ['brand','model','kind','color','sku','place','cost','price','qty','min'])f.elements[k].value=(k==='cost'||k==='price')?dec(it[k]):(it[k]??'');
-  markChips();$('#dItem').showModal();f.elements.brand.focus();
+  editId=id;const f=$('#fItem');f.reset();const w=$('#iw');w.textContent='';delete w.dataset.ok;
+  const it=id?S.items[id]:null;const c=it?catOf(it):(view==='glass'?'glass':'case');
+  f.elements.cat.value=c;
+  if(it)for(const k of ['brand','model','color','sku','place','qty','min'])f.elements[k].value=it[k]??'';
+  if(it){f.elements.cost.value=dec(it.cost);f.elements.price.value=dec(it.price)}
+  setCat(c,it?it.kind||'':'');
+  $('#iDel').hidden=!it;$('#iDel').classList.remove('arm');$('#iDel').textContent='Delete';
+  markChips();$('#dItem').showModal();if(!it)f.elements.brand.focus();
 }
+for(const r of document.querySelectorAll('#fItem [name=cat]'))r.addEventListener('change',()=>setCat(r.value));
 $('#fItem').addEventListener('submit',async e=>{
-  e.preventDefault();const f=e.target.elements;
-  const it={...(editId?S.items[editId]:{}),id:editId||uid('i'),brand:f.brand.value.trim(),model:f.model.value.trim(),kind:f.kind.value.trim(),color:f.color.value.trim(),sku:f.sku.value.trim(),place:f.place.value.trim(),cost:num(f.cost.value),price:num(f.price.value),qty:Math.max(0,Math.round(num(f.qty.value))),min:Math.max(0,Math.round(num(f.min.value)))};
-  const dup=Object.values(S.items).find(x=>x.id!==it.id&&name(x).toLowerCase()===name(it).toLowerCase()&&desc(x).toLowerCase()===desc(it).toLowerCase());
-  if(dup&&!$('#iw').dataset.ok){$('#iw').textContent='This case already exists (stock '+num(dup.qty)+'). Tap “Save” again to add it anyway.';$('#iw').dataset.ok='1';return}
-  delete $('#iw').dataset.ok;
-  try{await putItem(it);$('#dItem').close();say('Saved: '+name(it))}catch(err){$('#iw').textContent='Could not save. Try again.'}
+  e.preventDefault();const f=e.target.elements,w=$('#iw');
+  const c=f.cat.value==='glass'?'glass':'case';
+  if(!f.brand.value.trim()||!f.model.value.trim()){w.textContent='Enter the phone brand and model';(f.brand.value.trim()?f.model:f.brand).focus();return}
+  if(!f.kind.value){w.textContent='Choose a type';f.kind.focus();return}
+  const it={...(editId?S.items[editId]:{}),id:editId||uid('i'),cat:c,brand:f.brand.value.trim(),model:f.model.value.trim(),kind:f.kind.value,color:c==='case'?f.color.value.trim():'',sku:f.sku.value.trim(),place:f.place.value.trim(),cost:num(f.cost.value),price:num(f.price.value),qty:Math.max(0,Math.round(num(f.qty.value))),min:Math.max(0,Math.round(num(f.min.value)))};
+  const dup=Object.values(S.items).find(x=>x.id!==it.id&&catOf(x)===c&&name(x).toLowerCase()===name(it).toLowerCase()&&desc(x).toLowerCase()===desc(it).toLowerCase());
+  if(dup&&!w.dataset.ok){w.textContent='This item already exists ('+num(dup.qty)+' in stock). Tap Save again to add it anyway.';w.dataset.ok='1';return}
+  try{await putItem(it);$('#dItem').close();say('Saved: '+name(it))}catch(err){w.textContent='Could not save. Try again.'}
 });
-$('#iCancel').addEventListener('click',()=>{delete $('#iw').dataset.ok;$('#dItem').close()});
-let delArm=false;
+$('#iCancel').addEventListener('click',()=>$('#dItem').close());
 $('#iDel').addEventListener('click',async()=>{
-  if(!delArm){delArm=true;$('#iDel').textContent='Really delete?';setTimeout(()=>{delArm=false;$('#iDel').textContent='Delete'},3000);return}
-  delArm=false;$('#iDel').textContent='Delete';
+  const b=$('#iDel');
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to delete';return}
   const it=S.items[editId];try{await delItem(editId);$('#dItem').close();say('Deleted: '+name(it))}catch(e){$('#iw').textContent='Could not delete.'}
 });
 
-
+/* stock moves */
 let mv=null;
 function openMove(id,type){
   const it=S.items[id];if(!it)return;mv={id,type};
   const f=$('#fMove');f.reset();$('#mw').textContent='';
-  $('#dMoveT').textContent=type==='in'?'Stock in':'Sale';
-  $('#dMoveS').textContent=name(it)+(desc(it)?' · '+desc(it):'')+' · now '+num(it.qty)+' pcs';
+  $('#dMoveT').textContent=type==='in'?'Receive stock':'Sell';
+  $('#dMoveS').textContent=label(it)+' · '+num(it.qty)+' in stock';
   f.elements.p.value=dec(type==='in'?it.cost:it.price);
-  f.elements.p.parentElement.firstChild.textContent=type==='in'?'Purchase price per unit, €':'Sale price per unit, €';
-  $('#pChips').hidden=type!=='in';markChips();
-  $('#mOk').textContent=type==='in'?'Receive stock':'Sell';
-  $('#dMove').showModal();f.elements.q.select();
+  $('#pL').textContent=type==='in'?'Purchase price per unit, €':'Sale price per unit, €';
+  $('#pChips').hidden=type!=='in';
+  $('#mOk').textContent=type==='in'?'Receive':'Sell';
+  markChips();$('#dMove').showModal();
 }
 $('#fMove').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target.elements,it=S.items[mv.id];if(!it)return;
   const q=Math.round(num(f.q.value)),p=num(f.p.value);
   if(q<1){$('#mw').textContent='Enter a quantity of 1 or more';return}
-  if(mv.type==='out'&&q>num(it.qty)){$('#mw').textContent='Only in stock: '+num(it.qty)+' pcs';return}
-  const qty=num(it.qty)+(mv.type==='in'?q:-q);
-  const upd={...it,qty};if(mv.type==='in'&&p)upd.cost=p;
-  const m={id:uid('m'),t:Date.now(),itemId:it.id,label:name(it)+(desc(it)?' · '+desc(it):''),type:mv.type,q,price:p,sum:mv.type==='out'?Math.round(q*p*100)/100:0,note:f.note.value.trim()};
-  try{await putItem(upd);await putMove(m);$('#dMove').close();say((mv.type==='in'?'Received ':'Sold ')+q+' pcs: '+name(it))}catch(err){$('#mw').textContent='Could not record it. Try again.'}
+  if(mv.type==='out'&&q>num(it.qty)){$('#mw').textContent='Only '+num(it.qty)+' in stock';return}
+  const upd={...it,qty:num(it.qty)+(mv.type==='in'?q:-q)};if(mv.type==='in'&&p)upd.cost=p;
+  const m={id:uid('m'),t:Date.now(),itemId:it.id,cat:catOf(it),label:label(it),type:mv.type,q,price:p,sum:mv.type==='out'?Math.round(q*p*100)/100:0,note:f.note.value.trim()};
+  try{await putItem(upd);await putMove(m);$('#dMove').close();say((mv.type==='in'?'Received ':'Sold ')+q+' × '+name(it))}catch(err){$('#mw').textContent='Could not record it. Try again.'}
 });
 $('#mCancel').addEventListener('click',()=>$('#dMove').close());
 
-
-function markChips(){for(const c of document.querySelectorAll('.chips')){const i=c.closest('form').elements[c.dataset.for];for(const b of c.children)b.classList.toggle('on',num(b.textContent)===num(i.value)&&i.value!=='')}}
-document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;e.preventDefault();const i=b.closest('form').elements[b.parentElement.dataset.for];i.value=b.textContent;markChips()});
-document.addEventListener('input',()=>markChips());
-document.addEventListener('input',e=>{const t=e.target;if(t.inputMode!=='decimal'||t.type!=='text')return;let v=t.value.replace(/[^0-9.,]/g,'');const i=v.search(/[.,]/);if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/[.,]/g,'');if(v!==t.value)t.value=v});
+/* events */
 $('#add').addEventListener('click',()=>openItem(null));
-$('#rows').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const{a,id}=b.dataset;if(a==='edit')openItem(id);else openMove(id,a)});
-$('#mrows').addEventListener('click',async e=>{
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;view=b.dataset.tab;$('#fk').value='';render()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const{a,id}=b.dataset;if(a==='edit')openItem(id);else openMove(id,a)});
+$('#fl').addEventListener('click',()=>{lowOnly=!lowOnly;render()});
+$('#sLowB').addEventListener('click',()=>{lowOnly=true;render();$('#grid').scrollIntoView({behavior:'smooth',block:'start'})});
+for(const id of ['#q','#fb','#fk'])$(id).addEventListener('input',render);
+$('#log').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-undo]');if(!b)return;
-  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Undo'}},3000);return}
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Undo'}},3000);return}
   const m=S.moves[b.dataset.undo];if(!m)return;const it=S.items[m.itemId];
-  try{
-    if(it){const qty=Math.max(0,num(it.qty)+(m.type==='in'?-num(m.q):num(m.q)));await putItem({...it,qty})}
-    await delMove(m.id);say('Operation undone, stock corrected');
-  }catch(err){say('Could not undo the operation')}
+  try{if(it)await putItem({...it,qty:Math.max(0,num(it.qty)+(m.type==='in'?-num(m.q):num(m.q)))});await delMove(m.id);say('Undone, stock corrected')}catch(err){say('Could not undo')}
 });
-for(const id of ['#q','#fb','#fk','#fl'])$(id).addEventListener('input',render);
 const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n');
-async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){say('The browser blocked copying. Try again.')}}
-$('#csvI').addEventListener('click',()=>copy(csv([['Brand','Model','Type','Colour','SKU','Shelf','Cost','Sale','Stock','Minimum'],...Object.values(S.items).map(i=>[i.brand,i.model,i.kind,i.color,i.sku,i.place,i.cost,i.price,i.qty,i.min])]),'Stock copied — paste it into Excel or Google Sheets'));
-$('#csvM').addEventListener('click',()=>copy(csv([['Date','Operation','Case','Qty','Price','Total','Comment'],...Object.values(S.moves).sort((a,b)=>a.t-b.t).map(m=>[new Date(m.t).toLocaleString('en-GB'),m.type==='in'?'Stock in':'Sale',m.label,m.q,m.price,m.sum,m.note])]),'History copied'));
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){say('Copy was blocked. Try again.')}}
+$('#csvI').addEventListener('click',()=>copy(csv([['Category','Brand','Model','Type','Colour','SKU','Shelf','Cost','Price','Stock','Alert at'],...Object.values(S.items).map(i=>[CAT[catOf(i)].one,i.brand,i.model,i.kind,i.color,i.sku,i.place,i.cost,i.price,i.qty,i.min])]),'Stock copied — paste into Excel or Sheets'));
+$('#csvM').addEventListener('click',()=>copy(csv([['Date','Operation','Item','Qty','Price','Total','Comment'],...Object.values(S.moves).sort((a,b)=>a.t-b.t).map(m=>[new Date(m.t).toLocaleString('en-GB'),m.type==='in'?'Received':'Sold',m.label,m.q,m.price,m.sum,m.note])]),'History copied'));
 
-
+/* backup (phone app only) */
+let pend=null;
 $('#bkS').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sklad-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
+  const blob=new Blob([JSON.stringify(S)],{type:'application/json'});const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='case-stock-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}
-  say('Backup saved to Downloads. Send it to yourself in a messenger or cloud.');
+  say('Backup saved to Downloads');
 });
-$('#bkL').addEventListener('click',()=>$('#bkF').click());
-let pend=null;
+$('#bkL').addEventListener('click',()=>{
+  if(pend){S={items:pend.items||{},moves:pend.moves||{}};pend=null;saveLocal();render();$('#bkL').textContent='Restore backup';say('Data restored from backup');return}
+  $('#bkF').click();
+});
 $('#bkF').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const v=JSON.parse(await f.text());if(!v||typeof v.items!=='object')throw 0;pend=v;
-    say('Backup contains '+Object.keys(v.items).length+' cases. Tap “Restore backup” again within 10 seconds to replace current data.');
+    say('Backup has '+Object.keys(v.items).length+' items. Tap “Replace data?” to restore.');
     $('#bkL').textContent='Replace data?';setTimeout(()=>{pend=null;$('#bkL').textContent='Restore backup'},10000);
-  }catch(err){say('This is not a stock backup file')}
+  }catch(err){say('This is not a Case Stock backup file')}
 });
-$('#bkL').addEventListener('click',e=>{if(pend){e.stopImmediatePropagation();S={items:pend.items||{},moves:pend.moves||{}};pend=null;saveLocal();render();$('#bkL').textContent='Restore backup';say('Data restored from backup')}},true);
 
-
-S=loadLocal();
-const last=(()=>{try{return +localStorage.getItem(LS+'-bk')||0}catch(e){return 0}})();
-$('#mode').textContent='Data is stored on this phone'+(Object.keys(S.items).length&&Date.now()-last>7*864e5?' · no backup for over a week':'');
+/* start */
 render();
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})});
+function startLocal(msg){db=null;S=loadLocal();for(const b of document.querySelectorAll('.bk'))b.hidden=false;
+  const last=(()=>{try{return +localStorage.getItem(LS+'-bk')||0}catch(e){return 0}})();
+  $('#mode').textContent=msg+(Object.keys(S.items).length?(!last?' · no backup yet':Date.now()-last>7*864e5?' · no backup for over a week':''):'');render()}
+if(!inClaude){
+  startLocal('Saved on this phone');
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})});
+}else (async()=>{
+  let timer;const to=new Promise(r=>{timer=setTimeout(()=>r(null),10000)});
+  let d=null;try{d=await Promise.race([window.claude.use('db'),to])}catch(e){d=null}
+  clearTimeout(timer);
+  if(!d){startLocal('Shared database unavailable — saved only in this browser');return}
+  db=d;let A=false,B=false;
+  const lt=setTimeout(()=>{if(!(A&&B))$('#mode').textContent='Database is not responding… check your connection'},10000);
+  const ready=()=>{if(A&&B){clearTimeout(lt);$('#mode').textContent='Synced to the cloud'}};
+  db.collection('items').onSnapshot(s=>{const o={};for(const x of s.docs)o[x.id]={...x.data(),id:x.id};S.items=o;A=true;ready();render()},()=>{$('#mode').textContent='Error loading items'});
+  db.collection('moves').orderBy('t','desc').limit(500).onSnapshot(s=>{const o={};for(const x of s.docs)o[x.id]={...x.data(),id:x.id};S.moves=o;B=true;ready();render()},()=>{$('#mode').textContent='Error loading history'});
+})();
 }
 </script>
 </body></html>
