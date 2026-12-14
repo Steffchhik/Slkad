@@ -67,7 +67,7 @@ select.fi{flex:0 1 150px;width:auto}
 <main class="wrap">
   <div class="tabs" id="tabs"></div>
   <div class="filt">
-    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="fi" id="q" type="search" placeholder="Search model, colour, SKU, shelf" aria-label="Search"></label>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="fi" id="q" type="search" placeholder="Search model, colour, Remax, SKU, shelf" aria-label="Search"></label>
     <select class="fi" id="fb" aria-label="Brand"></select>
     <select class="fi" id="fk" aria-label="Type"></select>
     <button class="tog" id="fl" type="button">Low stock</button>
@@ -171,6 +171,7 @@ dialog h2{font-size:24px;font-weight:800}
     <label class="fl">Phone model<input name="model" placeholder="iPhone 15 Pro" autocomplete="off"></label>
     <label class="fl">Type<select name="kind"></select></label>
     <label class="fl" id="colorL">Colour<input name="color" placeholder="Black" autocomplete="off"></label>
+    <label class="fl" id="gmL">Glass model<select name="gm"></select></label>
     <label class="fl">SKU<input name="sku" placeholder="Optional" autocomplete="off"></label>
     <label class="fl">Shelf / bin<input name="place" placeholder="A-3" autocomplete="off"></label>
   </div>
@@ -206,10 +207,11 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'
 const dec=v=>v===''||v==null||v===0?'':String(v);
 const eur=n=>(Number(n)||0).toLocaleString('en-IE',{style:'currency',currency:'EUR'});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const CAT={case:{one:'Phone case',tab:'Cases',types:['Leather','Silicone','TechWoven']},glass:{one:'Screen protector',tab:'Glass',types:['Remax ES-01','Remax ES-02','Remax GL-27','Remax GL-90','Remax QS-01','Remax QS-2','Remax FS-01','Remax FS-02','Remax GL-50','Remax GL-15','Remax GL-30','Remax GL-25','Remax GL-35','Remax GL-45','Remax WL-05','Remax UT-01','Remax GL-86','Remax','Clear','Privacy','Matte','Full cover']}};
+const CAT={case:{one:'Phone case',tab:'Cases',types:['Leather','Silicone','TechWoven']},glass:{one:'Screen protector',tab:'Glass',types:['Clear','Privacy']}};
+const GLASS=['ES-01','ES-02','GL-27','GL-90','QS-01','QS-2','FS-01','FS-02','GL-50','GL-15','GL-30','GL-25','GL-35','GL-45','WL-05','UT-01','GL-86'].map(x=>'Remax '+x);
 const catOf=i=>i&&i.cat==='glass'?'glass':'case';
 const name=i=>[i.brand,i.model].filter(Boolean).join(' ');
-const desc=i=>[i.kind,catOf(i)==='case'?i.color:''].filter(Boolean).join(', ');
+const desc=i=>(catOf(i)==='glass'?[i.gm,i.kind]:[i.kind,i.color]).filter(Boolean).join(', ');
 const label=i=>name(i)+' · '+(catOf(i)==='glass'?'Glass':'Case')+(desc(i)?' '+desc(i):'');
 const isLow=i=>num(i.qty)<=num(i.min);
 const ICON={case:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3.2"/><circle cx="9.6" cy="6.3" r="1.3" fill="currentColor" stroke="none"/></svg>',glass:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3.2"/><path d="m9 9 4-4M9 14l7-7" stroke-linecap="round"/></svg>'};
@@ -248,8 +250,8 @@ function render(){
   $('#sLow').textContent=inView.filter(isLow).length;
   $('#fl').classList.toggle('on',lowOnly);
   const q=$('#q').value.trim().toLowerCase(),fb=$('#fb').value,fk=$('#fk').value;
-  const list=inView.filter(i=>(!fb||i.brand===fb)&&(!fk||i.kind===fk)&&(!lowOnly||isLow(i))&&(!q||[i.brand,i.model,i.kind,i.color,i.sku,i.place].join(' ').toLowerCase().includes(q)));
-  $('#grid').innerHTML=list.map(i=>{const c=catOf(i),low=isLow(i);return '<article class="card'+(low?' low':'')+'"><div class="ct"><span class="ico'+(c==='glass'?' g':'')+'">'+ICON[c]+'</span><div><h3>'+esc(name(i)||'Unnamed')+'</h3><div class="meta">'+(i.kind?'<span class="pill '+(c==='glass'?'kg':'k')+'">'+esc(i.kind)+'</span>':'')+(c==='case'&&i.color?'<span class="pill">'+esc(i.color)+'</span>':'')+(i.place?'<span class="pill">Shelf '+esc(i.place)+'</span>':'')+(low?'<span class="pill lw">Low</span>':'')+'</div></div><button class="ed" type="button" data-a="edit" data-id="'+esc(i.id)+'" aria-label="Edit">'+PEN+'</button></div><div class="cb"><div class="pr"><b>'+eur(i.price)+'</b><span>cost '+eur(i.cost)+(i.sku?' · '+esc(i.sku):'')+'</span></div><div class="qty"><b>'+num(i.qty)+'</b><span>in stock</span></div></div><div class="ca"><button type="button" class="b-out" data-a="out" data-id="'+esc(i.id)+'">Sell</button><button type="button" class="b-in" data-a="in" data-id="'+esc(i.id)+'">+ Receive</button></div></article>'}).join('');
+  const list=inView.filter(i=>(!fb||i.brand===fb)&&(!fk||i.kind===fk)&&(!lowOnly||isLow(i))&&(!q||[i.brand,i.model,i.kind,i.color,i.gm,i.sku,i.place].join(' ').toLowerCase().includes(q)));
+  $('#grid').innerHTML=list.map(i=>{const c=catOf(i),low=isLow(i);return '<article class="card'+(low?' low':'')+'"><div class="ct"><span class="ico'+(c==='glass'?' g':'')+'">'+ICON[c]+'</span><div><h3>'+esc(name(i)||'Unnamed')+'</h3><div class="meta">'+(c==='glass'&&i.gm?'<span class="pill">'+esc(i.gm)+'</span>':'')+(i.kind?'<span class="pill '+(c==='glass'?'kg':'k')+'">'+esc(i.kind)+'</span>':'')+(c==='case'&&i.color?'<span class="pill">'+esc(i.color)+'</span>':'')+(i.place?'<span class="pill">Shelf '+esc(i.place)+'</span>':'')+(low?'<span class="pill lw">Low</span>':'')+'</div></div><button class="ed" type="button" data-a="edit" data-id="'+esc(i.id)+'" aria-label="Edit">'+PEN+'</button></div><div class="cb"><div class="pr"><b>'+eur(i.price)+'</b><span>cost '+eur(i.cost)+(i.sku?' · '+esc(i.sku):'')+'</span></div><div class="qty"><b>'+num(i.qty)+'</b><span>in stock</span></div></div><div class="ca"><button type="button" class="b-out" data-a="out" data-id="'+esc(i.id)+'">Sell</button><button type="button" class="b-in" data-a="in" data-id="'+esc(i.id)+'">+ Receive</button></div></article>'}).join('');
   const em=$('#empty');
   if(!all.length){em.hidden=false;em.innerHTML='<b>Your stock is empty</b>Tap “Add item” to add your first case or screen protector.'}
   else if(!list.length){em.hidden=false;em.innerHTML='<b>Nothing here</b>No items match this filter.'}
@@ -266,14 +268,14 @@ document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='decimal
 
 /* item dialog */
 let editId=null;
-function setCat(c,keep){const f=$('#fItem').elements,sel=f.kind,cur=keep??sel.value;const opts=[...CAT[c].types];if(cur&&!opts.includes(cur))opts.push(cur);sel.innerHTML='<option value="">Choose…</option>'+opts.map(o=>'<option>'+esc(o)+'</option>').join('');sel.value=opts.includes(cur)?cur:'';$('#colorL').hidden=c==='glass';$('#dItemT').textContent=(editId?'Edit ':'New ')+CAT[c].one.toLowerCase()}
+function setCat(c,keep,gmKeep){const f=$('#fItem').elements,sel=f.kind,cur=keep??sel.value;const opts=[...CAT[c].types];if(cur&&!opts.includes(cur))opts.push(cur);sel.innerHTML='<option value="">Choose…</option>'+opts.map(o=>'<option>'+esc(o)+'</option>').join('');sel.value=opts.includes(cur)?cur:'';$('#colorL').hidden=c==='glass';$('#gmL').hidden=c!=='glass';{const g=f.gm,gc=gmKeep??g.value,go=[...GLASS];if(gc&&!go.includes(gc))go.push(gc);g.innerHTML='<option value="">Choose…</option>'+go.map(o=>'<option>'+esc(o)+'</option>').join('');g.value=go.includes(gc)?gc:''}$('#dItemT').textContent=(editId?'Edit ':'New ')+CAT[c].one.toLowerCase()}
 function openItem(id){
   editId=id;const f=$('#fItem');f.reset();const w=$('#iw');w.textContent='';delete w.dataset.ok;
   const it=id?S.items[id]:null;const c=it?catOf(it):(view==='glass'?'glass':'case');
   f.elements.cat.value=c;
   if(it)for(const k of ['brand','model','color','sku','place','qty','min'])f.elements[k].value=it[k]??'';
   if(it){f.elements.cost.value=dec(it.cost);f.elements.price.value=dec(it.price)}
-  setCat(c,it?it.kind||'':'');
+  setCat(c,it?it.kind||'':'',it?it.gm||'':'');
   $('#iDel').hidden=!it;$('#iDel').classList.remove('arm');$('#iDel').textContent='Delete';
   markChips();$('#dItem').showModal();if(!it)f.elements.brand.focus();
 }
@@ -283,11 +285,13 @@ $('#fItem').addEventListener('submit',async e=>{
   const c=f.cat.value==='glass'?'glass':'case';
   if(!f.brand.value.trim()||!f.model.value.trim()){w.textContent='Enter the phone brand and model';(f.brand.value.trim()?f.model:f.brand).focus();return}
   if(!f.kind.value){w.textContent='Choose a type';f.kind.focus();return}
-  const it={...(editId?S.items[editId]:{}),id:editId||uid('i'),cat:c,brand:f.brand.value.trim(),model:f.model.value.trim(),kind:f.kind.value,color:c==='case'?f.color.value.trim():'',sku:f.sku.value.trim(),place:f.place.value.trim(),cost:num(f.cost.value),price:num(f.price.value),qty:Math.max(0,Math.round(num(f.qty.value))),min:Math.max(0,Math.round(num(f.min.value)))};
+  if(c==='glass'&&!f.gm.value){w.textContent='Choose the glass model';f.gm.focus();return}
+  const it={...(editId?S.items[editId]:{}),id:editId||uid('i'),cat:c,brand:f.brand.value.trim(),model:f.model.value.trim(),kind:f.kind.value,color:c==='case'?f.color.value.trim():'',gm:c==='glass'?f.gm.value:'',sku:f.sku.value.trim(),place:f.place.value.trim(),cost:num(f.cost.value),price:num(f.price.value),qty:Math.max(0,Math.round(num(f.qty.value))),min:Math.max(0,Math.round(num(f.min.value)))};
   const dup=Object.values(S.items).find(x=>x.id!==it.id&&catOf(x)===c&&name(x).toLowerCase()===name(it).toLowerCase()&&desc(x).toLowerCase()===desc(it).toLowerCase());
   if(dup&&!w.dataset.ok){w.textContent='This item already exists ('+num(dup.qty)+' in stock). Tap Save again to add it anyway.';w.dataset.ok='1';return}
   try{await putItem(it);$('#dItem').close();say('Saved: '+name(it))}catch(err){w.textContent='Could not save. Try again.'}
 });
+$('#fItem').addEventListener('change',()=>{const w=$('#iw');if(!w.dataset.ok)w.textContent=''});
 $('#iCancel').addEventListener('click',()=>$('#dItem').close());
 $('#iDel').addEventListener('click',async()=>{
   const b=$('#iDel');
@@ -334,7 +338,7 @@ $('#log').addEventListener('click',async e=>{
 });
 const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n');
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){say('Copy was blocked. Try again.')}}
-$('#csvI').addEventListener('click',()=>copy(csv([['Category','Brand','Model','Type','Colour','SKU','Shelf','Cost','Price','Stock','Alert at'],...Object.values(S.items).map(i=>[CAT[catOf(i)].one,i.brand,i.model,i.kind,i.color,i.sku,i.place,i.cost,i.price,i.qty,i.min])]),'Stock copied — paste into Excel or Sheets'));
+$('#csvI').addEventListener('click',()=>copy(csv([['Category','Brand','Model','Type','Colour','Glass model','SKU','Shelf','Cost','Price','Stock','Alert at'],...Object.values(S.items).map(i=>[CAT[catOf(i)].one,i.brand,i.model,i.kind,i.color,i.gm,i.sku,i.place,i.cost,i.price,i.qty,i.min])]),'Stock copied — paste into Excel or Sheets'));
 $('#csvM').addEventListener('click',()=>copy(csv([['Date','Operation','Item','Qty','Price','Total','Comment'],...Object.values(S.moves).sort((a,b)=>a.t-b.t).map(m=>[new Date(m.t).toLocaleString('en-GB'),m.type==='in'?'Received':'Sold',m.label,m.q,m.price,m.sum,m.note])]),'History copied'));
 
 /* backup (phone app only) */
