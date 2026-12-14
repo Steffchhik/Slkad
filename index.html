@@ -206,7 +206,7 @@ const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'
 const dec=v=>v===''||v==null||v===0?'':String(v);
 const eur=n=>(Number(n)||0).toLocaleString('en-IE',{style:'currency',currency:'EUR'});
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const CAT={case:{one:'Phone case',tab:'Cases',types:['Leather','Silicone','TechWoven']},glass:{one:'Screen protector',tab:'Glass',types:['Clear','Privacy','Matte','Full cover']}};
+const CAT={case:{one:'Phone case',tab:'Cases',types:['Leather','Silicone','TechWoven']},glass:{one:'Screen protector',tab:'Glass',types:['Remax ES-01','Remax ES-02','Remax GL-27','Remax GL-90','Remax QS-01','Remax QS-2','Remax FS-01','Remax FS-02','Remax GL-50','Remax GL-15','Remax GL-30','Remax GL-25','Remax GL-35','Remax GL-45','Remax WL-05','Remax UT-01','Remax GL-86','Remax','Clear','Privacy','Matte','Full cover']}};
 const catOf=i=>i&&i.cat==='glass'?'glass':'case';
 const name=i=>[i.brand,i.model].filter(Boolean).join(' ');
 const desc=i=>[i.kind,catOf(i)==='case'?i.color:''].filter(Boolean).join(', ');
