@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Stock</title>
+<meta name="claude:search" content="Stock management app for phone cases. Keep a catalogue of cases by phone brand and model, record stock in and sales, see stock levels, stock value and what is running low, review movement history and copy data as CSV. Looks like a pharmacy box with green and pink blocks above a product table. Similar to a simple inventory or warehouse system for a small shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#111,#e8f4ee);--mut:light-dark(#5b6661,#9fb8ac);--em:light-dark(#00a86b,#00a86b);--emInk:#fff;--pk:light-dark(#ffd6e0,#4a1d2a);--pkInk:light-dark(#5e1028,#ffd6e0);--line:light-dark(#e2e8e5,#173527);--soft:light-dark(#f2f7f4,#0a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;line-height:1.05;margin:0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.sm{min-height:38px;padding:0 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+input,select{min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<style>
+.box{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.box>div{padding:32px 28px}
+.g{background:var(--em);color:var(--emInk)}
+.p{background:var(--pk);color:var(--pkInk)}
+.g h1{font-size:clamp(32px,6vw,52px)}
+.g .sub{opacity:.9;margin:6px 0 24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px}
+.stats b{display:block;font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.1}
+.stats span{font-size:14px;opacity:.9}
+.p h2{font-size:22px;margin-bottom:10px}
+.p ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.p li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid color-mix(in srgb,var(--pkInk) 25%,transparent);padding-bottom:6px}
+.p .ok{opacity:.8}
+#mode{font-size:13px;margin-top:18px;opacity:.85}
+@media(max-width:760px){.box{grid-template-columns:minmax(0,1fr)}.box>div{padding:24px 20px}}
+</style>
+<header class="box">
+  <div class="g">
+    <h1>Case Stock</h1>
+    <p class="sub">Stock in, sales and stock levels by phone model</p>
+    <div class="stats">
+      <div><b id="sUnits">—</b><span>units in stock</span></div>
+      <div><b id="sPos">—</b><span>products</span></div>
+      <div><b id="sVal">—</b><span>stock at cost</span></div>
+      <div><b id="sToday">—</b><span>sold today</span></div>
+    </div>
+    <div id="mode">Loading data…</div>
+  </div>
+  <div class="p">
+    <h2 id="lowT">Running low</h2>
+    <ul id="low"><li class="ok">—</li></ul>
+  </div>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:22px 0 14px}
+.bar label{flex:1 1 160px}
+.bar .q{flex:3 1 240px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--ink);font-size:15px;flex:0 0 auto}
+.chk input{width:22px;min-height:22px}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:start;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.lowr td.qt b{background:var(--pk);color:var(--pkInk)}
+td.qt b{display:inline-block;min-width:44px;text-align:center;padding:4px 8px;border-radius:8px;background:var(--soft);font-size:18px}
+.mdl{font-weight:600}.mut{color:var(--mut);font-size:14px}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.in{border-color:var(--em);color:var(--em)}
+.empty{padding:40px 0;color:var(--mut);text-align:center}
+</style>
+<main class="wrap">
+  <div class="bar">
+    <label class="q">Search<input id="q" type="search" placeholder="Model, colour, SKU, shelf"></label>
+    <label>Brand<select id="fb"></select></label>
+    <label>Type<select id="fk"></select></label>
+    <label class="chk"><input type="checkbox" id="fl"> Low stock only</label>
+    <button class="pri" id="add">+ New case</button>
+  </div>
+  <div class="scroll">
+  <table class="stack" id="tbl"><thead><tr><th>Model</th><th>Type / colour</th><th>Shelf</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <div class="empty" id="empty" hidden>No cases yet. Tap “+ New case” to add the first one.</div>
+</main>
+
+<style>
+.hist{background:var(--soft);margin-top:36px;padding:28px 0 40px}
+.hist h2{font-size:28px;margin-bottom:14px}
+.hh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.mv td{font-size:15px}
+.tag{font-weight:700;padding:2px 8px;border-radius:6px;font-size:13px}
+.t-in{background:var(--em);color:#fff}.t-out{background:var(--pk);color:var(--pkInk)}
+#msg{min-height:22px;font-size:14px;color:var(--mut);margin-top:10px}
+</style>
+<section class="hist"><div class="wrap">
+  <div class="hh"><h2>Stock movements</h2><div class="acts"><button class="sm" id="csvI">Copy stock (CSV)</button><button class="sm" id="csvM">Copy history (CSV)</button></div></div>
+  <div id="msg"></div>
+  <div class="scroll"><table class="stack mv"><thead><tr><th>When</th><th>Operation</th><th>Case</th><th>Qty</th><th>Total</th><th>Comment</th><th></th></tr></thead><tbody id="mrows"></tbody></table></div>
+  <div class="empty" id="mempty" hidden>No movements yet.</div>
+</div></section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:24px;display:grid;gap:14px}
+dialog h2{font-size:24px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dbtn{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.dbtn .del{margin-inline-end:auto;border-color:#c0264a;color:#c0264a}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}.chip{min-height:36px;padding:0 12px;font-size:15px;border-width:1px;border-color:var(--em);color:var(--ink)}.chip.on{background:var(--em);color:#fff}
+.warn{color:#c0264a;font-size:14px;min-height:20px}
+@media(max-width:480px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="dItem"><form id="fItem">
+  <h2 id="dItemT">New case</h2>
+  <div class="grid2">
+    <label>Phone brand<input name="brand" list="lb" required placeholder="Apple"></label>
+    <label>Phone model<input name="model" required placeholder="iPhone 15 Pro"></label>
+    <label>Case type<select name="kind" required><option value="">Choose…</option><option>Leather</option><option>Silicone</option><option>TechWoven</option></select></label>
+    <label>Colour<input name="color" placeholder="Black"></label>
+    <label>SKU<input name="sku" placeholder="AP-15P-SIL-BK"></label>
+    <label>Shelf / bin<input name="place" placeholder="A-3"></label>
+    <label>Purchase price, €<input name="cost" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*" placeholder="0.00"><span class="chips" data-for="cost"><button type="button" class="chip">3.50</button><button type="button" class="chip">4.90</button><button type="button" class="chip">6.75</button></span></label>
+    <label>Sale price, €<input name="price" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*" placeholder="0.00"></label>
+    <label>Stock, pcs<input name="qty" type="number" min="0" step="1" inputmode="numeric" value="0"></label>
+    <label>Minimum (alert), pcs<input name="min" type="number" min="0" step="1" inputmode="numeric" value="3"></label>
+  </div>
+  <div class="warn" id="iw"></div>
+  <div class="dbtn"><button type="button" class="del" id="iDel">Delete</button><button type="button" id="iCancel">Cancel</button><button class="pri" type="submit">Save</button></div>
+</form></dialog>
+<datalist id="lb"></datalist>
+
+
+<dialog id="dMove"><form id="fMove">
+  <h2 id="dMoveT">Sale</h2>
+  <div class="mut" id="dMoveS"></div>
+  <div class="grid2">
+    <label>Quantity, pcs<input name="q" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
+    <label>Price per unit, €<input name="p" type="text" inputmode="decimal" autocomplete="off" pattern="[0-9]*[.,]?[0-9]*" placeholder="0.00"><span class="chips" id="pChips" data-for="p"><button type="button" class="chip">3.50</button><button type="button" class="chip">4.90</button><button type="button" class="chip">6.75</button></span></label>
+  </div>
+  <label>Comment<input name="note" placeholder="Supplier, customer, reason…"></label>
+  <div class="warn" id="mw"></div>
+  <div class="dbtn"><button type="button" id="mCancel">Cancel</button><button class="pri" type="submit" id="mOk">Record</button></div>
+</form></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+const dec=v=>v===''||v==null||v===0?'':String(v);
+const eur=n=>(Number(n)||0).toLocaleString('en-IE',{style:'currency',currency:'EUR'});
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const name=it=>[it.brand,it.model].filter(Boolean).join(' ');
+const desc=it=>[it.kind,it.color].filter(Boolean).join(', ');
+const LS='sklad-chehly-v1';
+let db=null,S={items:{},moves:{}};
+
+
+const loadLocal=()=>{try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.items)return v}catch(e){}return{items:{},moves:{}}};
+const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+async function putItem(it){if(db)await db.doc('items/'+it.id).set(it);else{S.items[it.id]=it;saveLocal();render()}}
+async function delItem(id){if(db)await db.doc('items/'+id).delete();else{delete S.items[id];saveLocal();render()}}
+async function putMove(m){if(db)await db.doc('moves/'+m.id).set(m);else{S.moves[m.id]=m;saveLocal();render()}}
+async function delMove(id){if(db)await db.doc('moves/'+id).delete();else{delete S.moves[id];saveLocal();render()}}
+const say=t=>{$('#msg').textContent=t};
+
+
+function fillSelect(el,vals,all){const cur=el.value;el.innerHTML='<option value="">'+all+'</option>'+vals.map(v=>'<option>'+esc(v)+'</option>').join('');el.value=vals.includes(cur)?cur:''}
+function render(){
+  const items=Object.values(S.items).sort((a,b)=>name(a).localeCompare(name(b),'en',{numeric:true})||desc(a).localeCompare(desc(b),'ru'));
+  const moves=Object.values(S.moves).sort((a,b)=>b.t-a.t);
+  const brands=[...new Set(items.map(i=>i.brand).filter(Boolean))].sort();
+  const kinds=[...new Set(items.map(i=>i.kind).filter(Boolean))].sort();
+  fillSelect($('#fb'),brands,'All');fillSelect($('#fk'),kinds,'All');
+  $('#lb').innerHTML=brands.map(b=>'<option>'+esc(b)+'</option>').join('');
+  const isLow=i=>num(i.qty)<=num(i.min);
+  
+  const d0=new Date();d0.setHours(0,0,0,0);
+  const today=moves.filter(m=>m.type==='out'&&m.t>=d0.getTime());
+  $('#sUnits').textContent=items.reduce((s,i)=>s+num(i.qty),0).toLocaleString('en-GB');
+  $('#sPos').textContent=items.length;
+  $('#sVal').textContent=eur(items.reduce((s,i)=>s+num(i.qty)*num(i.cost),0));
+  $('#sToday').textContent=today.reduce((s,m)=>s+num(m.q),0)+' pcs · '+eur(today.reduce((s,m)=>s+num(m.sum),0));
+  const low=items.filter(isLow).sort((a,b)=>num(a.qty)-num(b.qty));
+  $('#lowT').textContent=low.length?'Running low: '+low.length:'Running low';
+  $('#low').innerHTML=low.length?low.slice(0,8).map(i=>'<li><span>'+esc(name(i))+' <span class="ok">'+esc(desc(i))+'</span></span><b>'+num(i.qty)+' pcs</b></li>').join('')+(low.length>8?'<li class="ok">and '+(low.length-8)+'…</li>':''):'<li class="ok">Everything is above minimum</li>';
+  
+  const q=$('#q').value.trim().toLowerCase(),fb=$('#fb').value,fk=$('#fk').value,fl=$('#fl').checked;
+  const list=items.filter(i=>(!fb||i.brand===fb)&&(!fk||i.kind===fk)&&(!fl||isLow(i))&&(!q||[i.brand,i.model,i.kind,i.color,i.sku,i.place].join(' ').toLowerCase().includes(q)));
+  $('#rows').innerHTML=list.map(i=>'<tr class="'+(isLow(i)?'lowr':'')+'"><td><div class="mdl">'+esc(name(i))+'</div><div class="mut">'+esc(i.sku)+'</div></td><td>'+esc(desc(i))+'</td><td>'+esc(i.place)+'</td><td>'+eur(i.price)+'</td><td class="qt"><b>'+num(i.qty)+'</b></td><td><div class="acts"><button class="sm in" data-a="in" data-id="'+esc(i.id)+'">+ Stock in</button><button class="sm" data-a="out" data-id="'+esc(i.id)+'">− Sale</button><button class="sm" data-a="edit" data-id="'+esc(i.id)+'">Edit</button></div></td></tr>').join('');
+  $('#empty').hidden=items.length>0;
+  if(items.length&&!list.length){$('#empty').hidden=false;$('#empty').textContent='Nothing matches the filter.'}else $('#empty').textContent='No cases yet. Tap “+ New case” to add the first one.';
+  
+  const fmt=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const lbl={in:'Stock in',out:'Sale',wo:'Write-off'};
+  $('#mrows').innerHTML=moves.slice(0,100).map(m=>'<tr><td>'+fmt(m.t)+'</td><td><span class="tag '+(m.type==='in'?'t-in':'t-out')+'">'+(lbl[m.type]||esc(m.type))+'</span></td><td>'+esc(m.label)+'</td><td>'+(m.type==='in'?'+':'−')+num(m.q)+'</td><td>'+(m.sum?eur(m.sum):'')+'</td><td>'+esc(m.note)+'</td><td><button class="sm" data-undo="'+esc(m.id)+'">Undo</button></td></tr>').join('');
+  $('#mempty').hidden=moves.length>0;
+}
+
+
+let editId=null;
+function openItem(id){
+  editId=id;const f=$('#fItem');f.reset();$('#iw').textContent='';
+  const it=id?S.items[id]:null;
+  $('#dItemT').textContent=it?'Edit case':'New case';
+  $('#iDel').hidden=!it;
+  if(it&&it.kind&&![...f.elements.kind.options].some(o=>o.value===it.kind))f.elements.kind.add(new Option(it.kind));
+  if(it)for(const k of ['brand','model','kind','color','sku','place','cost','price','qty','min'])f.elements[k].value=(k==='cost'||k==='price')?dec(it[k]):(it[k]??'');
+  markChips();$('#dItem').showModal();f.elements.brand.focus();
+}
+$('#fItem').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target.elements;
+  const it={...(editId?S.items[editId]:{}),id:editId||uid('i'),brand:f.brand.value.trim(),model:f.model.value.trim(),kind:f.kind.value.trim(),color:f.color.value.trim(),sku:f.sku.value.trim(),place:f.place.value.trim(),cost:num(f.cost.value),price:num(f.price.value),qty:Math.max(0,Math.round(num(f.qty.value))),min:Math.max(0,Math.round(num(f.min.value)))};
+  const dup=Object.values(S.items).find(x=>x.id!==it.id&&name(x).toLowerCase()===name(it).toLowerCase()&&desc(x).toLowerCase()===desc(it).toLowerCase());
+  if(dup&&!$('#iw').dataset.ok){$('#iw').textContent='This case already exists (stock '+num(dup.qty)+'). Tap “Save” again to add it anyway.';$('#iw').dataset.ok='1';return}
+  delete $('#iw').dataset.ok;
+  try{await putItem(it);$('#dItem').close();say('Saved: '+name(it))}catch(err){$('#iw').textContent='Could not save. Try again.'}
+});
+$('#iCancel').addEventListener('click',()=>{delete $('#iw').dataset.ok;$('#dItem').close()});
+let delArm=false;
+$('#iDel').addEventListener('click',async()=>{
+  if(!delArm){delArm=true;$('#iDel').textContent='Really delete?';setTimeout(()=>{delArm=false;$('#iDel').textContent='Delete'},3000);return}
+  delArm=false;$('#iDel').textContent='Delete';
+  const it=S.items[editId];try{await delItem(editId);$('#dItem').close();say('Deleted: '+name(it))}catch(e){$('#iw').textContent='Could not delete.'}
+});
+
+
+let mv=null;
+function openMove(id,type){
+  const it=S.items[id];if(!it)return;mv={id,type};
+  const f=$('#fMove');f.reset();$('#mw').textContent='';
+  $('#dMoveT').textContent=type==='in'?'Stock in':'Sale';
+  $('#dMoveS').textContent=name(it)+(desc(it)?' · '+desc(it):'')+' · now '+num(it.qty)+' pcs';
+  f.elements.p.value=dec(type==='in'?it.cost:it.price);
+  f.elements.p.parentElement.firstChild.textContent=type==='in'?'Purchase price per unit, €':'Sale price per unit, €';
+  $('#pChips').hidden=type!=='in';markChips();
+  $('#mOk').textContent=type==='in'?'Receive stock':'Sell';
+  $('#dMove').showModal();f.elements.q.select();
+}
+$('#fMove').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target.elements,it=S.items[mv.id];if(!it)return;
+  const q=Math.round(num(f.q.value)),p=num(f.p.value);
+  if(q<1){$('#mw').textContent='Enter a quantity of 1 or more';return}
+  if(mv.type==='out'&&q>num(it.qty)){$('#mw').textContent='Only in stock: '+num(it.qty)+' pcs';return}
+  const qty=num(it.qty)+(mv.type==='in'?q:-q);
+  const upd={...it,qty};if(mv.type==='in'&&p)upd.cost=p;
+  const m={id:uid('m'),t:Date.now(),itemId:it.id,label:name(it)+(desc(it)?' · '+desc(it):''),type:mv.type,q,price:p,sum:mv.type==='out'?Math.round(q*p*100)/100:0,note:f.note.value.trim()};
+  try{await putItem(upd);await putMove(m);$('#dMove').close();say((mv.type==='in'?'Received ':'Sold ')+q+' pcs: '+name(it))}catch(err){$('#mw').textContent='Could not record it. Try again.'}
+});
+$('#mCancel').addEventListener('click',()=>$('#dMove').close());
+
+
+function markChips(){for(const c of document.querySelectorAll('.chips')){const i=c.closest('form').elements[c.dataset.for];for(const b of c.children)b.classList.toggle('on',num(b.textContent)===num(i.value)&&i.value!=='')}}
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;e.preventDefault();const i=b.closest('form').elements[b.parentElement.dataset.for];i.value=b.textContent;markChips()});
+document.addEventListener('input',()=>markChips());
+document.addEventListener('input',e=>{const t=e.target;if(t.inputMode!=='decimal'||t.type!=='text')return;let v=t.value.replace(/[^0-9.,]/g,'');const i=v.search(/[.,]/);if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/[.,]/g,'');if(v!==t.value)t.value=v});
+$('#add').addEventListener('click',()=>openItem(null));
+$('#rows').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const{a,id}=b.dataset;if(a==='edit')openItem(id);else openMove(id,a)});
+$('#mrows').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-undo]');if(!b)return;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Undo'}},3000);return}
+  const m=S.moves[b.dataset.undo];if(!m)return;const it=S.items[m.itemId];
+  try{
+    if(it){const qty=Math.max(0,num(it.qty)+(m.type==='in'?-num(m.q):num(m.q)));await putItem({...it,qty})}
+    await delMove(m.id);say('Operation undone, stock corrected');
+  }catch(err){say('Could not undo the operation')}
+});
+for(const id of ['#q','#fb','#fk','#fl'])$(id).addEventListener('input',render);
+const csv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\n');
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch(e){say('The browser blocked copying. Try again.')}}
+$('#csvI').addEventListener('click',()=>copy(csv([['Brand','Model','Type','Colour','SKU','Shelf','Cost','Sale','Stock','Minimum'],...Object.values(S.items).map(i=>[i.brand,i.model,i.kind,i.color,i.sku,i.place,i.cost,i.price,i.qty,i.min])]),'Stock copied — paste it into Excel or Google Sheets'));
+$('#csvM').addEventListener('click',()=>copy(csv([['Date','Operation','Case','Qty','Price','Total','Comment'],...Object.values(S.moves).sort((a,b)=>a.t-b.t).map(m=>[new Date(m.t).toLocaleString('en-GB'),m.type==='in'?'Stock in':'Sale',m.label,m.q,m.price,m.sum,m.note])]),'History copied'));
+
+
+render();
+function useLocal(why){db=null;S=loadLocal();$('#mode').textContent=why;render()}
+(async()=>{
+  const use=window.claude&&window.claude.use;
+  if(!use){useLocal('Data is stored only in this browser');return}
+  let timer;const to=new Promise(r=>{timer=setTimeout(()=>r('timeout'),10000)});
+  let d=null;try{d=await Promise.race([window.claude.use('db'),to])}catch(e){d=null}
+  clearTimeout(timer);
+  if(!d||d==='timeout'){useLocal('Shared database unavailable — data is stored only in this browser');return}
+  db=d;let A=false,B=false;const ready=()=>{if(A&&B){clearTimeout(lt);$('#mode').textContent='Data is saved in the cloud and visible on all devices'}};
+  const lt=setTimeout(()=>{if(!(A&&B))$('#mode').textContent='Database is not responding… check your connection'},10000);
+  db.collection('items').onSnapshot(s=>{const o={};for(const x of s.docs){o[x.id]={...x.data(),id:x.id}}S.items=o;A=true;ready();render()},err=>{$('#mode').textContent='Error loading cases'});
+  db.collection('moves').orderBy('t','desc').limit(500).onSnapshot(s=>{const o={};for(const x of s.docs){o[x.id]={...x.data(),id:x.id}}S.moves=o;B=true;ready();render()},err=>{$('#mode').textContent='Error loading history'});
+})();
+}
+</script>
+</body></html>
